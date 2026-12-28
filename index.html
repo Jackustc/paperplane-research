@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.crossref.org;">
+  <meta name="description" content="Draft social posts from a research paper, public DOI or abstract. Choose your audience, edit locally and publish manually.">
+  <title>Paperplane · Research Post Studio</title>
+  <link rel="icon" href="32.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap row spread">
+    <div class="brand row"><img src="plane.svg" width="38" height="38" alt="">Paperplane</div>
+    <nav class="row" aria-label="Workspace">
+      <button id="library" class="quiet"><svg class="icon"><use href="ui.svg#bookmark"/></svg>Saved drafts<span id="savedCount" hidden></span></button>
+      <span class="divider"></span>
+      <button id="help" class="quiet"><svg class="icon"><use href="ui.svg#help"/></svg>Help</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row spread intro">
+    <div><h1>Create a post</h1><p id="introText">Turn a research paper into a draft for your audience.</p></div>
+    <span class="row privacy"><svg class="icon"><use href="ui.svg#lock"/></svg>Drafts written on this device</span>
+  </div>
+  <div class="workspace">
+    <section class="card controls" aria-label="Post settings">
+      <div>
+        <div class="row spread section-title">
+          <h2>Paper source</h2>
+          <a id="openPaper" class="link" target="_blank" rel="noopener noreferrer" hidden>Open paper<svg class="icon"><use href="ui.svg#exit"/></svg></a>
+          <button class="link" id="example"><svg class="icon"><use href="ui.svg#book"/></svg>Try an example</button>
+        </div>
+        <div id="sources">
+          <input type="file" id="file" accept=".pdf,.docx,.txt,.md" hidden>
+          <button id="drop" class="row" type="button">
+            <svg class="icon"><use href="ui.svg#upload"/></svg>
+            <span>Drop a paper here or <strong>browse files</strong><small>PDF, DOCX, TXT or MD &nbsp;·&nbsp; Up to 32 MB</small></span>
+          </button>
+          <div class="pair">
+            <button id="paste" class="outline"><svg class="icon"><use href="ui.svg#paste"/></svg>Paste text</button>
+            <button id="importTab" class="outline" title="Find a public abstract on Crossref"><svg class="icon"><use href="ui.svg#book"/></svg>Look up DOI</button>
+          </div>
+        </div>
+        <div id="loaded" hidden>
+          <div class="row">
+            <svg class="icon"><use href="ui.svg#file"/></svg>
+            <div class="paper-name"><b id="name"></b><small id="meta"></small></div>
+            <button class="square" aria-label="Remove paper" id="remove"><svg class="icon"><use href="ui.svg#close"/></svg></button>
+          </div>
+          <div id="sourceStatus" hidden>
+            <span id="scholarInfo" role="status"></span>
+            <a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden></a>
+            <button class="link" id="lookup" hidden>Retry lookup</button>
+          </div>
+          <button class="outline" id="editPaper"><svg class="icon"><use href="ui.svg#edit"/></svg>Review paper details</button>
+        </div>
+        <p class="error" id="sourceError" role="alert" hidden></p>
+      </div>
+      <fieldset>
+        <legend>Authorship</legend>
+        <div class="pair options">
+          <label><input type="radio" name="owner" value="own"><span>My paper<small>First person</small></span></label>
+          <label><input type="radio" name="owner" value="other" checked><span>Someone else’s<small>Third person</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Platform</legend>
+        <div class="platforms" id="platforms">
+          <label><input type="radio" name="platform" value="linkedin" checked><svg class="social"><use href="platforms.svg#linkedin"/></svg>LinkedIn</label>
+          <label><input type="radio" name="platform" value="x"><svg class="social"><use href="platforms.svg#x"/></svg>X</label>
+          <label><input type="radio" name="platform" value="instagram"><svg class="social"><use href="platforms.svg#instagram"/></svg>Instagram</label>
+          <label><input type="radio" name="platform" value="facebook"><svg class="social"><use href="platforms.svg#facebook"/></svg>Facebook</label>
+          <label title="Xiaohongshu (RedNote)"><input type="radio" name="platform" aria-label="Xiaohongshu (RedNote)" value="rednote"><svg class="social"><use href="platforms.svg#rednote"/></svg>RedNote</label>
+          <label><input type="radio" name="platform" value="custom"><svg class="icon"><use href="ui.svg#add"/></svg>Other</label>
+        </div>
+        <div id="custom" class="fields" hidden>
+          <div class="row">
+            <label>Platform name<input id="platformName" type="text" placeholder="e.g. Threads" maxlength="32" required></label>
+            <label>Character limit<input id="limit" type="number" min="40" max="100000" placeholder="1500"></label>
+          </div>
+          <label>Composer URL <span class="optional">for handoff</span><input id="destination" type="text" maxlength="1200" placeholder="https://…"></label>
+          <label>Style cues <span class="optional">optional</span><input id="instructions" type="text" maxlength="160" placeholder="e.g. casual, concise, no hashtags"></label>
+          <p class="error" role="alert" id="customError" hidden></p>
+        </div>
+      </fieldset>
+      <button class="primary" id="generate"><svg class="icon"><use href="ui.svg#sparkles"/></svg><span>Generate draft</span></button>
+    </section>
+    <section class="card preview" aria-label="Draft preview">
+      <div class="row spread preview-heading">
+        <h2>Draft preview</h2>
+        <span class="row selected-platform"><svg class="social" id="platformBadge"><use href="platforms.svg#linkedin"/></svg><span id="platformLabel">LinkedIn</span></span>
+      </div>
+      <div id="blank">
+        <img width="330" height="197" src="flight.svg" alt="">
+        <h3>Your draft will appear here</h3>
+        <p>Add a paper and generate a draft to<br> preview and edit your post.</p>
+      </div>
+      <div id="finding" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <h3>Looking for the abstract</h3>
+        <p>Checking the selected paper’s public record before drafting.</p>
+      </div>
+      <div id="ready" hidden>
+        <div class="row spread toolbar">
+          <div class="row" id="versions">
+            <button class="square" aria-label="Previous draft" id="prev"><svg class="icon"><use href="ui.svg#prev"/></svg></button>
+            <span id="position" aria-live="polite"></span>
+            <button class="square" aria-label="Next draft" id="next"><svg class="icon"><use href="ui.svg#next"/></svg></button>
+          </div>
+          <button class="link" id="save"><svg class="icon"><use href="ui.svg#bookmark"/></svg><span>Save draft</span></button>
+        </div>
+        <textarea spellcheck="false" id="editor" aria-label="Edit draft" placeholder="Type your draft here…" maxlength="100000" dir="auto"></textarea>
+        <div class="row spread meter"><span class="row"><svg class="icon"><use href="ui.svg#edit"/></svg>Editable draft</span><span id="count"></span></div>
+        <button class="link" id="image" hidden><svg class="icon"><use href="ui.svg#image"/></svg>Create an image for this post</button>
+        <p class="error" id="draftError" role="alert" hidden></p>
+        <div class="row actions">
+          <button class="outline" id="copy"><svg class="icon"><use href="ui.svg#copy"/></svg>Copy</button>
+          <button class="primary" id="handoff"><span></span><svg class="icon"><use href="ui.svg#exit"/></svg></button>
+        </div>
+        <p id="tip"></p>
+        <button class="link" id="openOnly" hidden>Open platform without copying</button>
+      </div>
+      <div class="safety row"><svg class="icon"><use href="ui.svg#shield"/></svg>You review and publish. Nothing posts automatically.</div>
+    </section>
+  </div>
+</main>
+<footer class="wrap" id="webFooter"><span>Paperplane · Research Post Studio</span><a href="privacy.html">Privacy policy</a>
+  <a href="https://github.com/Jackustc/paperplane-research/issues" target="_blank" rel="noopener noreferrer">Support</a><a href="https://github.com/Jackustc/paperplane-research" target="_blank" rel="noopener noreferrer">Chrome extension</a></footer>
+<dialog id="doiDialog" aria-labelledby="doiHeading">
+  <div class="row spread"><h2 id="doiHeading">Find a paper by DOI</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <p>Send the paper’s DOI to Crossref to find its title, authors and published abstract. You can also paste an abstract directly in the studio.</p>
+  <form class="fields" id="doiForm" autocomplete="off">
+    <label>DOI or doi.org link<input type="text" id="doiInput" spellcheck="false" maxlength="350" placeholder="10.2139/ssrn.6456498" required></label>
+    <p role="alert" class="error" id="doiError" hidden></p>
+    <div class="row end"><button class="outline" type="button" data-close>Cancel</button><button class="primary" id="searchDoi">Find paper</button></div>
+  </form>
+</dialog>
+<dialog id="saveDialog" aria-labelledby="saveHeading">
+  <div class="row spread"><h2 id="saveHeading">Save in this browser?</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <p>The draft and source text stay in this browser profile. Other pages hosted on the same domain can access this storage. Avoid saving private material here.</p>
+  <div class="row end"><button class="outline" data-close>Cancel</button><button class="primary" id="confirmSave">Save in browser</button></div>
+</dialog>
+
+<dialog id="paperDialog" aria-labelledby="paperHeading">
+  <div class="row spread"><h2 id="paperHeading">Paper details</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <form class="fields" id="paperForm" autocomplete="off">
+    <label>Abstract or paper text <span id="optionalText" class="optional" hidden>optional with a Scholar title</span><textarea id="abstract" rows="7" required maxlength="300000" placeholder="Paste the abstract, key findings, or full paper here…" spellcheck="false" dir="auto"></textarea></label>
+    <label>Paper title <span class="optional">optional</span><input type="text" id="title" maxlength="700" dir="auto"></label>
+    <label>Authors <span class="optional">optional</span><input type="text" id="authors" maxlength="600" dir="auto"></label>
+    <label>Paper link or DOI <span class="optional">optional</span><input type="text" id="link" maxlength="1500" placeholder="https://doi.org/…"></label>
+    <p role="alert" class="error" id="paperError" hidden></p>
+    <div class="row end"><button class="outline" type="button" data-close>Cancel</button><button class="primary" id="apply">Use paper</button></div>
+  </form>
+</dialog>
+<dialog id="savedDialog" aria-labelledby="savedHeading">
+  <div class="row spread"><h2 id="savedHeading">Saved drafts</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <p>These drafts are saved in this browser profile. Other pages on the same domain can access them.</p>
+  <div id="drafts"></div>
+</dialog>
+<dialog id="helpDialog" aria-labelledby="helpHeading">
+  <div class="row spread"><h2 id="helpHeading">How Paperplane works</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <h3>1. Add a paper</h3>
+  <p>Choose a text-based PDF, DOCX, TXT or Markdown file, or paste an abstract. For scanned papers, paste readable text. To try the studio without your own paper, choose <b>Try an example</b>.</p>
+  <p><b>Look up DOI</b> sends the publication identifier you submit to Crossref. If the abstract is missing, paste it to complete your draft. Use the Chrome extension for buttons on Google Scholar.</p>
+  <h3>2. Choose who wrote it</h3>
+  <p>Choose <b>My paper</b> if you’re an author. Otherwise, use <b>Someone else’s</b> for third-person credit. Review the extracted details, especially author names, findings and the link.</p>
+  <h3>3. Draft and review</h3>
+  <p>Pick a platform. For another service, enter its name and a secure web address. Style cues like “concise” or “no hashtags” adjust custom posts. Switch platforms to compare drafts, or use the arrows to revisit earlier versions.</p>
+  <p>Paperplane uses local sentence selection and writing templates for English and Chinese. It can miss context. Check accuracy, attribution, length and permissions before sharing.</p>
+  <h3>4. Publish manually</h3>
+  <p>Only a handoff opens the platform. LinkedIn and X can receive your editable draft in the composer URL, which may appear in browser history. Facebook can receive the paper link in a share dialog. Paste the copied draft if needed, add media and publish there yourself.</p>
+  <h3>Privacy and storage</h3>
+  <p>Drafting takes place in your browser. <b>Save draft</b> stores the draft and its source details in this browser profile until you delete them. Copying puts the text on your system clipboard. Review links for private information before sharing.</p>
+  <p><a href="privacy.html" target="_blank" rel="noopener noreferrer" class="link">Read the privacy policy</a></p>
+</dialog>
+<dialog id="imageDialog" aria-labelledby="imageHeading">
+  <div class="row spread"><h2 id="imageHeading">Post image</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
+  <canvas width="1080" height="1080" id="tile" aria-label="Square image preview"></canvas>
+  <label>Image text<textarea id="tileText" rows="3" maxlength="220" dir="auto"></textarea></label>
+  <p>Download this square image and attach it when you create the post.</p>
+  <button class="primary" id="download">Download PNG</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -15,6 +15,7 @@
 <header class="topbar">
   <div class="wrap row spread">
     <div class="brand row"><img src="plane.svg" width="38" height="38" alt="">Paperplane</div>
+    <span class="row privacy"><svg class="icon" aria-hidden="true"><use href="ui.svg#lock"/></svg>Drafts written on this device</span>
     <nav class="row" aria-label="Workspace">
       <button id="library" class="quiet"><svg class="icon"><use href="ui.svg#bookmark"/></svg>Saved drafts<span id="savedCount" hidden></span></button>
       <span class="divider"></span>
@@ -24,8 +25,17 @@
 </header>
 <main class="wrap">
   <div class="row spread intro">
-    <div><h1>Create a post</h1><p id="introText">Turn a research paper into a draft for your audience.</p></div>
-    <span class="row privacy"><svg class="icon"><use href="ui.svg#lock"/></svg>Drafts written on this device</span>
+    <div>
+      <h1>Create a post</h1>
+      <p id="introText">Turn a research paper into a draft for your audience.</p>
+    </div>
+    <div class="chrome-install">
+      <p id="chromeNote"><strong>Draft from Google Scholar</strong> Confirm in Chrome on desktop.</p>
+      <span id="storeTarget" hidden>Opens the Chrome Web Store in a new tab.</span>
+      <a id="addToChrome" href="https://chromewebstore.google.com/detail/paperplane-%E2%80%93-research-pos/haoddecgbcpnfhfpljkhphgfhibneapb" target="_blank" rel="noopener noreferrer" aria-describedby="storeTarget chromeNote" title="Open the Chrome Web Store in a new tab">
+        Add to Chrome<svg class="icon" aria-hidden="true"><use href="ui.svg#exit"/></svg>
+      </a>
+    </div>
   </div>
   <div class="workspace">
     <section class="card controls" aria-label="Post settings">
@@ -130,7 +140,8 @@
   </div>
 </main>
 <footer class="wrap" id="webFooter"><span>Paperplane · Research Post Studio</span><a href="privacy.html">Privacy policy</a>
-  <a href="https://github.com/Jackustc/paperplane-research/issues" target="_blank" rel="noopener noreferrer">Support</a><a href="https://github.com/Jackustc/paperplane-research" target="_blank" rel="noopener noreferrer">Chrome extension</a></footer>
+  <a href="https://github.com/Jackustc/paperplane-research/issues" target="_blank" rel="noopener noreferrer">Support</a>
+  <a href="https://chromewebstore.google.com/detail/paperplane-%E2%80%93-research-pos/haoddecgbcpnfhfpljkhphgfhibneapb" target="_blank" rel="noopener noreferrer" aria-describedby="storeTarget">Chrome Web Store</a></footer>
 <dialog id="doiDialog" aria-labelledby="doiHeading">
   <div class="row spread"><h2 id="doiHeading">Find a paper by DOI</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
   <p>Send the paper’s DOI to Crossref to find its title, authors and published abstract. You can also paste an abstract directly in the studio.</p>
@@ -166,7 +177,8 @@
   <div class="row spread"><h2 id="helpHeading">How Paperplane works</h2><button class="square" aria-label="Close" data-close><svg class="icon"><use href="ui.svg#close"/></svg></button></div>
   <h3>1. Add a paper</h3>
   <p>Choose a text-based PDF, DOCX, TXT or Markdown file, or paste an abstract. For scanned papers, paste readable text. To try the studio without your own paper, choose <b>Try an example</b>.</p>
-  <p><b>Look up DOI</b> sends the publication identifier you submit to Crossref. If the abstract is missing, paste it to complete your draft. Use the Chrome extension for buttons on Google Scholar.</p>
+  <p><b>Look up DOI</b> sends the publication identifier you submit to Crossref. If the abstract is missing, paste it to complete your draft.</p>
+  <p>To draft directly from Google Scholar, use <b>Add to Chrome</b> to open the Chrome Web Store in a new tab. In desktop Chrome, select <b>Add to Chrome</b> there, review the permissions and confirm with <b>Add extension</b>. You can keep using this studio without installing anything.</p>
   <h3>2. Choose who wrote it</h3>
   <p>Choose <b>My paper</b> if you’re an author. Otherwise, use <b>Someone else’s</b> for third-person credit. Review the extracted details, especially author names, findings and the link.</p>
   <h3>3. Draft and review</h3>

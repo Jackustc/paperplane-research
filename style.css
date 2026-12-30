@@ -221,7 +221,35 @@ input:not([type=radio]):focus,textarea:focus {outline:none;border-color:var(--ac
 #webFooter a{color:#076553;text-decoration:underline;text-underline-offset:3px}
 #webFooter span:first-child{margin-right:auto;font-weight:540}
 #webFooter a:hover{text-decoration-thickness:2px}
-.intro{align-items:center}
+.topbar .privacy {margin-right:auto;padding-left:12px}
+.intro {align-items:center;gap:18px}
+.chrome-install {display:flex;align-items:center;gap:18px}
+#chromeNote {text-align:right;font-size:13px;line-height:1.45;color:#526862}
+#chromeNote strong {display:block;color:var(--ink);font-size:15px;font-weight:600}
+#addToChrome {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:44px;padding:10px 17px;white-space:nowrap;
+  color:#fff;background:var(--accent);border:1px solid transparent;border-radius:10px;
+  text-decoration:none;font-size:15px;font-weight:600;box-shadow:0 1px 2px #0d372720;
+}
+#addToChrome .icon {width:17px;height:17px}
+#addToChrome:hover {background:#07594d}
+#addToChrome:active {background:#06493f}
+#addToChrome:focus-visible {outline:3px solid #08584d;outline-offset:3px}
+@media(max-width:950px) {
+  .intro {flex-direction:column;align-items:stretch;gap:16px}
+  .chrome-install {justify-content:space-between;gap:10px}
+  #chromeNote {text-align:left}
+}
+@media(max-width:450px) {
+  #chromeNote {font-size:12px}
+  #chromeNote strong {font-size:14px}
+  #addToChrome {padding-inline:12px;font-size:14px;gap:7px}
+}
+@media(max-width:380px) {
+  .chrome-install {flex-direction:column;align-items:stretch;gap:7px}
+  #chromeNote {text-align:center}
+}
 #ready #editor{font-size:16px}
 #sources>p{font-size:14px;color:#536962;padding-top:12px;text-align:center}
 #paperForm input,#paperForm textarea,#doiInput,#tileText{font-size:16px}

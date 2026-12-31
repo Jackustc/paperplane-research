@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.crossref.org;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.crossref.org 'self' https://tick.rs;">
   <meta name="description" content="Draft social posts from a research paper, public DOI or abstract. Choose your audience, edit locally and publish manually.">
   <title>Paperplane · Research Post Studio</title>
   <link rel="icon" href="32.png">
@@ -139,7 +139,13 @@
     </section>
   </div>
 </main>
-<footer class="wrap" id="webFooter"><span>Paperplane · Research Post Studio</span><a href="privacy.html">Privacy policy</a>
+<footer class="wrap" id="webFooter">
+  <span class="studioName">Paperplane · Research Post Studio<span id="postTotal" data-start="30" data-url="https://tick.rs/c/kgHcqTLweAUs" hidden><span class="separator" aria-hidden="true"> · </span><a
+    href="privacy.html#post-count" target="_blank" rel="noopener noreferrer"
+    title="Includes a starting estimate of 30. See how posts are counted.">
+    <span id="postCount"></span><svg class="icon" aria-hidden="true"><use href="ui.svg#help"/></svg>
+  </a></span></span>
+  <a href="privacy.html">Privacy policy</a>
   <a href="https://github.com/Jackustc/paperplane-research/issues" target="_blank" rel="noopener noreferrer">Support</a>
   <a href="https://chromewebstore.google.com/detail/paperplane-%E2%80%93-research-pos/haoddecgbcpnfhfpljkhphgfhibneapb" target="_blank" rel="noopener noreferrer" aria-describedby="storeTarget">Chrome Web Store</a></footer>
 <dialog id="doiDialog" aria-labelledby="doiHeading">
@@ -187,7 +193,7 @@
   <h3>4. Publish manually</h3>
   <p>Only a handoff opens the platform. LinkedIn and X can receive your editable draft in the composer URL, which may appear in browser history. Facebook can receive the paper link in a share dialog. Paste the copied draft if needed, add media and publish there yourself.</p>
   <h3>Privacy and storage</h3>
-  <p>Drafting takes place in your browser. <b>Save draft</b> stores the draft and its source details in this browser profile until you delete them. Copying puts the text on your system clipboard. Review links for private information before sharing.</p>
+  <p>Drafting takes place in your browser. The shared post counter receives an empty request for each new draft, without your paper or post text. <b>Save draft</b> stores the draft and its source details in this browser profile until you delete them. Copying puts the text on your system clipboard. Review links for private information before sharing.</p>
   <p><a href="privacy.html" target="_blank" rel="noopener noreferrer" class="link">Read the privacy policy</a></p>
 </dialog>
 <dialog id="imageDialog" aria-labelledby="imageHeading">

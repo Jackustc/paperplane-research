@@ -145,6 +145,9 @@ function generate(scroll = true) {
     const match = group.items.findIndex(item => item.original === text || item.text === text);
     if (match < 0) {
       group.items.push({original: text, text, variant});
+      if (text.trim() && (sourceName !== 'Example paper' || paper.abstract !== example.abstract)) {
+        updatePostCount('POST');
+      }
       found = group.items.length - 1;
       break;
     }
@@ -555,3 +558,40 @@ window.addEventListener('storage', () => {
 countSaved();
 renderSettings();
 
+
+// Only the published studio contributes to the public count. Previews stay local.
+const postTotal = $('postTotal');
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const publicStudio = location.origin === 'https://jackustc.github.io' &&
+  location.pathname.startsWith('/paperplane-research/');
+const counterUrl = localPreview ? '/api/generated-posts' : publicStudio && postTotal?.dataset.url;
+let lastCount = -1;
+
+async function updatePostCount(method = 'GET') {
+  if (!postTotal || !counterUrl) return;
+  try {
+    const response = await fetch(counterUrl, {
+      method, credentials: 'omit', cache: 'no-store',
+      // Tick.rs redirects an increment to a read of the updated total.
+      redirect: method === 'POST' && counterUrl.startsWith('https://tick.rs/c/') ? 'follow' : 'error',
+      referrerPolicy: localPreview ? 'origin' : 'no-referrer',
+      keepalive: method === 'POST', signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return;
+    const result = await response.json();
+    const count = typeof result === 'number' ? result : result.count;
+    const total = Number(postTotal.dataset.start) + count;
+    // A slower read must never overwrite the result of a newer generation.
+    if (!Number.isSafeInteger(count) || count < 0 || count <= lastCount || !Number.isSafeInteger(total)) return;
+    lastCount = count;
+    $('postCount').textContent = total.toLocaleString('en-US') + (total === 1 ? ' post generated' : ' posts generated');
+    postTotal.hidden = false;
+  } catch {
+    // Drafting works offline. Do not retry a write that may already have succeeded.
+  }
+}
+
+updatePostCount();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) updatePostCount();
+});
